@@ -12,10 +12,11 @@ description: "A quiet record of inner ideas"
 # Your name (optional). Shown in the footer and in the feed.
 author: ""
 
-# Where the site lives. For a GitHub Pages project site this is
-# https://<username>.github.io/<repository-name>
-url: "https://martyman798-netizen.github.io"
-baseurl: "/Deep-as-the-ocean-shallow-as-the-desert"
+# The site's public address, with no slash at the end. On Cloudflare
+# Pages this is https://<project-name>.pages.dev, or your own domain
+# once you add one. It's used for links in the RSS feed and for
+# search engines.
+url: "https://deep-as-the-ocean-shallow-as-the-desert.pages.dev"
 
 # ---------------------------------------------------------------
 #  You normally don't need to touch anything below this line.
@@ -35,6 +36,13 @@ defaults:
       type: posts
     values:
       layout: post
+
+# Cloudflare reads these two files from the root of the built site.
+# Jekyll normally skips files whose names begin with "_", so they
+# are listed here to make sure they're copied.
+include:
+  - _headers
+  - _redirects
 
 exclude:
   - README.md

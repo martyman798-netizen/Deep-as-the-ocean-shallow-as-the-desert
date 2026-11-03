@@ -1,0 +1,4 @@
+# Short addresses for the RSS feed, for Cloudflare Pages.
+# https://developers.cloudflare.com/pages/configuration/redirects/
+/rss   /feed.xml  301
+/feed  /feed.xml  301
