@@ -48,4 +48,6 @@ exclude:
   - README.md
   - Gemfile
   - Gemfile.lock
+  - wrangler.jsonc
+  - node_modules
   - vendor

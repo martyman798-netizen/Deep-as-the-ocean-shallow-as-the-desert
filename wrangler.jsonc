@@ -1,0 +1,18 @@
+// Cloudflare Workers settings for this site.
+// https://developers.cloudflare.com/workers/static-assets/
+{
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "deep-as-the-ocean-shallow-as-the-desert",
+  "compatibility_date": "2026-11-02",
+
+  // Turn the Markdown posts and templates into the finished site (_site/).
+  "build": {
+    "command": "bundle exec jekyll build"
+  },
+
+  // Publish the finished site. Unknown addresses get the "Lost at sea" page.
+  "assets": {
+    "directory": "_site",
+    "not_found_handling": "404-page"
+  }
+}
