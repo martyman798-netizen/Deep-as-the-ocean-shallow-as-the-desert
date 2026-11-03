@@ -1,0 +1,749 @@
+/* =====================================================================
+   Deep as the ocean, shallow as the desert
+
+   Two moods share one design:
+     Desert  — the light theme: warm sand, sun haze, dark ink.
+     Ocean   — the dark theme: deep water, moonlight, pale ink.
+   With no saved choice, the site follows the reader's device setting.
+   ===================================================================== */
+
+/* Registering the colours lets them fade slowly when the theme changes. */
+@property --bg        { syntax: "<color>"; inherits: true; initial-value: #f2ebdf; }
+@property --bg-edge   { syntax: "<color>"; inherits: true; initial-value: #e7dbc6; }
+@property --ink       { syntax: "<color>"; inherits: true; initial-value: #29251f; }
+@property --ink-soft  { syntax: "<color>"; inherits: true; initial-value: #635a4d; }
+@property --ink-faint { syntax: "<color>"; inherits: true; initial-value: #a69a83; }
+@property --line      { syntax: "<color>"; inherits: true; initial-value: rgba(41, 37, 31, 0.16); }
+@property --glow      { syntax: "<color>"; inherits: true; initial-value: rgba(255, 203, 145, 0.5); }
+@property --accent    { syntax: "<color>"; inherits: true; initial-value: #8a5a32; }
+
+:root {
+  /* Desert */
+  --bg: #f2ebdf;
+  --bg-edge: #e7dbc6;
+  --ink: #29251f;
+  --ink-soft: #635a4d;
+  --ink-faint: #a69a83;
+  --line: rgba(41, 37, 31, 0.16);
+  --glow: rgba(255, 203, 145, 0.5);
+  --accent: #8a5a32;
+  --grain: 0.07;
+  --grain-invert: 0;
+
+  --font-display: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --font-body: "EB Garamond", Garamond, "Iowan Old Style", Georgia, serif;
+  --measure: 34rem;
+  --gutter: clamp(1rem, 5vw, 3rem);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --slow: 1.6s;
+
+  color-scheme: light;
+  transition:
+    --bg var(--slow) var(--ease),
+    --bg-edge var(--slow) var(--ease),
+    --ink var(--slow) var(--ease),
+    --ink-soft var(--slow) var(--ease),
+    --ink-faint var(--slow) var(--ease),
+    --line var(--slow) var(--ease),
+    --glow var(--slow) var(--ease),
+    --accent var(--slow) var(--ease);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* Ocean */
+    --bg: #0a1520;
+    --bg-edge: #050b12;
+    --ink: #e4e8e6;
+    --ink-soft: #9badba;
+    --ink-faint: #566878;
+    --line: rgba(196, 214, 230, 0.15);
+    --glow: rgba(112, 162, 204, 0.2);
+    --accent: #a3c9d8;
+    --grain: 0.05;
+    --grain-invert: 1;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  /* Ocean */
+  --bg: #0a1520;
+  --bg-edge: #050b12;
+  --ink: #e4e8e6;
+  --ink-soft: #9badba;
+  --ink-faint: #566878;
+  --line: rgba(196, 214, 230, 0.15);
+  --glow: rgba(112, 162, 204, 0.2);
+  --accent: #a3c9d8;
+  --grain: 0.05;
+  --grain-invert: 1;
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------------
+   Foundations
+   --------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.skip:focus { top: 1rem; }
+
+/* ---------------------------------------------------------------------
+   The sky: a slow-breathing light above, a fine grain over everything.
+   --------------------------------------------------------------------- */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 45%, var(--bg-edge) 100%);
+}
+
+.sky::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -55vh;
+  width: 160vmax;
+  height: 110vh;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  animation: breathe 22s ease-in-out infinite alternate;
+}
+
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain);
+  filter: invert(var(--grain-invert));
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@keyframes breathe {
+  from { opacity: 0.7; transform: translateX(-50%) scale(1); }
+  to   { opacity: 1;   transform: translateX(-50%) scale(1.08); }
+}
+
+/* ---------------------------------------------------------------------
+   Shared pieces
+   --------------------------------------------------------------------- */
+
+.horizon {
+  position: relative;
+  width: min(100%, 56rem);
+  height: 1px;
+  margin: clamp(2.5rem, 7vh, 4.5rem) auto;
+  background: linear-gradient(90deg, transparent, var(--ink-faint) 25%, var(--ink-soft) 50%, var(--ink-faint) 75%, transparent);
+}
+
+.horizon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 46%;
+  height: 4.5rem;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 100% at 50% 100%, var(--glow), transparent);
+  pointer-events: none;
+}
+
+.horizon--short { width: min(100%, 22rem); }
+
+.numeral {
+  display: block;
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------
+   Header
+   --------------------------------------------------------------------- */
+
+.site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 1.5rem var(--gutter);
+}
+
+.site-mark {
+  font-size: 1.05rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.8s var(--ease);
+}
+.site-mark:hover { color: var(--ink); }
+
+.tide {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  color: var(--ink-faint);
+}
+
+.tide button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0.35rem 0.25rem;
+  font: inherit;
+  font-size: 1.05rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.8s var(--ease);
+}
+.tide button:hover { color: var(--accent); }
+.tide button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  text-decoration-color: var(--ink-faint);
+}
+
+/* ---------------------------------------------------------------------
+   Home — the hero
+   --------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7rem var(--gutter) 8rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 2.4rem;
+  font-size: 1.1rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.32em;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 9vw, 8rem);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.hero-title span,
+.hero-title em { display: block; }
+.hero-title em { font-style: italic; }
+
+.hero .horizon { margin-top: clamp(3rem, 9vh, 5.5rem); margin-bottom: 0; }
+
+.descend {
+  position: absolute;
+  left: 50%;
+  bottom: 2.25rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 1.05rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.3em;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.8s var(--ease);
+}
+.descend:hover { color: var(--ink); }
+.descend::after {
+  content: "";
+  width: 1px;
+  height: 3.25rem;
+  background: linear-gradient(var(--ink-soft), transparent);
+  transform-origin: top;
+  animation: sound 4.5s var(--ease) infinite;
+}
+
+@keyframes sound {
+  0%   { transform: scaleY(0); opacity: 0; }
+  35%  { transform: scaleY(1); opacity: 1; }
+  70%  { transform: scaleY(1); opacity: 0.8; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* ---------------------------------------------------------------------
+   Home — the list of thoughts
+   --------------------------------------------------------------------- */
+
+.thoughts {
+  padding: clamp(4rem, 12vh, 8rem) var(--gutter) clamp(3rem, 8vh, 5rem);
+}
+
+.section-label {
+  margin: 0 0 clamp(3.5rem, 9vh, 6rem);
+  text-align: center;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1.1rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.32em;
+  color: var(--ink-soft);
+}
+
+.thought-list {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.thought + .thought::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin: clamp(3.5rem, 9vh, 5.5rem) auto;
+  background: var(--line);
+}
+
+.thought a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.thought-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.6vw, 2.9rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  transition: color 0.9s var(--ease);
+}
+
+.thought-excerpt {
+  max-width: 32rem;
+  margin: 1.1rem auto 0;
+  font-size: 1.18rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.thought-date {
+  display: block;
+  margin-top: 1.2rem;
+  font-size: 1rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+  color: var(--ink-soft);
+}
+
+.thought a:hover .thought-title { color: var(--accent); }
+
+.still {
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.6rem;
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------------
+   A single thought
+   --------------------------------------------------------------------- */
+
+.post { padding: clamp(8.5rem, 24vh, 14rem) var(--gutter) 0; }
+
+.post-header {
+  max-width: 52rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.post-header .numeral { margin-bottom: 1.6rem; }
+
+.post-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 7vw, 5.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.post-meta {
+  margin: 1.8rem 0 0;
+  font-size: 1.05rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+  color: var(--ink-soft);
+}
+
+.prose {
+  max-width: var(--measure);
+  margin: 0 auto;
+  font-size: clamp(1.18rem, 1.05rem + 0.45vw, 1.38rem);
+  line-height: 1.72;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.prose > * { margin: 0; }
+.prose > * + * { margin-top: 1.35em; }
+
+/* The opening letter, set large like the first stone of a wall. */
+.prose > p:first-child::first-letter {
+  float: left;
+  margin: 0.1em 0.1em 0 -0.02em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.7em;
+  line-height: 0.78;
+  color: var(--accent);
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: 2.2em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.prose h2 { font-size: 1.8em; }
+.prose h3 { font-size: 1.4em; font-style: italic; }
+.prose h2 + *,
+.prose h3 + * { margin-top: 0.8em; }
+
+.prose a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--ink-faint);
+  transition: color 0.6s var(--ease), text-decoration-color 0.6s var(--ease);
+}
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.prose blockquote {
+  margin: 2.4em 0;
+  padding: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.45em;
+  line-height: 1.34;
+  color: var(--ink);
+}
+.prose blockquote::before,
+.prose blockquote::after {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: 1px;
+  margin: 0 auto 1.1em;
+  background: var(--ink-faint);
+}
+.prose blockquote::after { margin: 1.1em auto 0; }
+.prose blockquote p { margin: 0; }
+.prose blockquote p + p { margin-top: 0.8em; }
+
+.prose hr {
+  height: auto;
+  margin: 2.8em 0;
+  border: 0;
+  text-align: center;
+  overflow: visible;
+}
+.prose hr::before {
+  content: "\00B7\00B7\00B7";
+  padding-left: 0.9em;
+  letter-spacing: 0.9em;
+  color: var(--ink-soft);
+}
+
+.prose ul,
+.prose ol { padding-left: 1.25em; }
+.prose li + li { margin-top: 0.45em; }
+.prose li::marker { color: var(--ink-faint); }
+
+.prose img,
+.prose video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.prose figure { margin: 2.4em 0; }
+.prose figcaption {
+  margin-top: 0.8em;
+  text-align: center;
+  font-size: 0.85em;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.prose code {
+  padding: 0.1em 0.35em;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.8em;
+  background: var(--line);
+  border-radius: 3px;
+}
+.prose pre {
+  padding: 1.1em 1.25em;
+  overflow-x: auto;
+  background: var(--line);
+  border-radius: 4px;
+  line-height: 1.5;
+}
+.prose pre code { padding: 0; background: none; }
+
+/* Earlier / later */
+
+.post-end {
+  max-width: 44rem;
+  margin: clamp(5rem, 14vh, 8rem) auto 0;
+}
+
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.post-nav-link {
+  display: block;
+  text-decoration: none;
+}
+.post-nav-link.next {
+  grid-column: 2;
+  text-align: right;
+}
+.post-nav-link:only-child {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.post-nav-label {
+  display: block;
+  font-size: 1rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+}
+
+.post-nav-title {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  transition: color 0.8s var(--ease);
+}
+.post-nav-link:hover .post-nav-title { color: var(--accent); }
+
+.return {
+  margin: clamp(3rem, 8vh, 4.5rem) 0 0;
+  text-align: center;
+}
+.return a {
+  font-size: 1.05rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.3em;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.8s var(--ease);
+}
+.return a:hover { color: var(--ink); }
+
+/* ---------------------------------------------------------------------
+   Footer
+   --------------------------------------------------------------------- */
+
+.site-footer {
+  padding: clamp(4rem, 12vh, 7rem) var(--gutter) 3rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.site-footer .horizon { margin: 0 auto 2.75rem; }
+
+.footer-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.4rem;
+  text-wrap: balance;
+}
+.footer-title a { text-decoration: none; }
+
+.footer-meta {
+  margin: 0.8rem 0 0;
+  font-size: 1rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+}
+.footer-meta a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.8s var(--ease), border-color 0.8s var(--ease);
+}
+.footer-meta a:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+/* ---------------------------------------------------------------------
+   Not found
+   --------------------------------------------------------------------- */
+
+.lost {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rem var(--gutter) 2rem;
+  text-align: center;
+}
+.lost h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 8vw, 6rem);
+  line-height: 1;
+}
+.lost p {
+  margin: 1.5rem 0 0;
+  font-size: 1.25rem;
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------------
+   Arrival: things rise slowly into place, and the horizon draws itself.
+   --------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise   { animation: rise 1.8s var(--ease) both; }
+  .rise-2 { animation-delay: 0.2s; }
+  .rise-3 { animation-delay: 0.4s; }
+  .rise-4 { animation-delay: 0.7s; }
+  .descend.rise { animation-name: rise-centered; animation-delay: 1.4s; }
+
+  .horizon--dawn { animation: dawn 2.8s var(--ease) 0.5s both; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes rise-centered {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes dawn {
+  from { opacity: 0; transform: scaleX(0); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Small screens
+   --------------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .site-mark-rest { display: none; }
+
+  .post-nav { grid-template-columns: 1fr; gap: 2.25rem; }
+  .post-nav-link,
+  .post-nav-link.next {
+    grid-column: auto;
+    text-align: center;
+  }
+}

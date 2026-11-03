@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------
+#  Site settings — edit these to make the site yours.
+# ---------------------------------------------------------------
+
+# The title is shown large on the home page. The part before the
+# comma is set upright, the part after it in italics.
+title: "Deep as the ocean, shallow as the desert"
+
+# A short line shown above the title and used by search engines.
+description: "A quiet record of inner ideas"
+
+# Your name (optional). Shown in the footer and in the feed.
+author: ""
+
+# Where the site lives. For a GitHub Pages project site this is
+# https://<username>.github.io/<repository-name>
+url: "https://martyman798-netizen.github.io"
+baseurl: "/Deep-as-the-ocean-shallow-as-the-desert"
+
+# ---------------------------------------------------------------
+#  You normally don't need to touch anything below this line.
+# ---------------------------------------------------------------
+
+permalink: /thoughts/:title/
+markdown: kramdown
+timezone: UTC
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

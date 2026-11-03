@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2ebdf" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a1520" media="(prefers-color-scheme: dark)">
+  <script>
+    /* Apply the reader's chosen theme before the page paints. */
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  {% seo %}
+  {% feed_meta %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+</head>
+<body class="{{ page.layout | default: 'page' }}">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="sky" aria-hidden="true"></div>
+
+  <header class="site-header">
+    {%- unless page.layout == "home" %}
+    {%- assign title_parts = site.title | split: ", " %}
+    <a class="site-mark" href="{{ '/' | relative_url }}">{{ title_parts[0] }}{% if title_parts.size > 1 %}<span class="site-mark-rest">, {{ title_parts[1] }}</span>{% endif %}</a>
+    {%- endunless %}
+    <div class="tide" role="group" aria-label="Colour theme">
+      <button type="button" data-set-theme="light" aria-pressed="false">Desert</button>
+      <span class="tide-sep" aria-hidden="true">/</span>
+      <button type="button" data-set-theme="dark" aria-pressed="false">Ocean</button>
+    </div>
+  </header>
+
+  <main id="main">
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="horizon" aria-hidden="true"></div>
+    <p class="footer-title"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></p>
+    <p class="footer-meta">
+      &copy; {{ site.time | date: "%Y" }}{% if site.author and site.author != "" %} {{ site.author }}{% endif %}
+      <span aria-hidden="true">&middot;</span>
+      <a href="{{ '/feed.xml' | relative_url }}">Follow by RSS</a>
+    </p>
+  </footer>
+
+  <script>
+    /* Desert / Ocean switch. With no choice saved, the site follows the device setting. */
+    (function () {
+      var root = document.documentElement;
+      var buttons = document.querySelectorAll("[data-set-theme]");
+      var media = window.matchMedia("(prefers-color-scheme: dark)");
+      function current() {
+        return root.getAttribute("data-theme") || (media.matches ? "dark" : "light");
+      }
+      function sync() {
+        var t = current();
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute("data-set-theme") === t));
+        }
+      }
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", function () {
+          var t = this.getAttribute("data-set-theme");
+          root.setAttribute("data-theme", t);
+          try { localStorage.setItem("theme", t); } catch (e) {}
+          sync();
+        });
+      }
+      if (media.addEventListener) media.addEventListener("change", sync);
+      sync();
+    })();
+  </script>
+</body>
+</html>

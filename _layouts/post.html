@@ -1,0 +1,45 @@
+---
+layout: default
+---
+{%- for p in site.posts -%}
+  {%- if p.url == page.url -%}{%- assign post_number = forloop.rindex -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- assign words = content | strip_html | number_of_words -%}
+{%- assign minutes = words | divided_by: 200 | at_least: 1 -%}
+<article class="post">
+  <header class="post-header">
+    {%- if post_number %}
+    <p class="numeral rise">No. {% include roman.html n=post_number %}</p>
+    {%- endif %}
+    <h1 class="post-title rise rise-2">{{ page.title | escape }}</h1>
+    <p class="post-meta rise rise-3">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+      <span aria-hidden="true">&middot;</span>
+      {{ minutes }} min read
+    </p>
+  </header>
+
+  <div class="horizon horizon--short horizon--dawn" aria-hidden="true"></div>
+
+  <div class="prose rise rise-4">
+    {{ content }}
+  </div>
+
+  <nav class="post-end" aria-label="More thoughts">
+    <div class="post-nav">
+      {%- if page.previous %}
+      <a class="post-nav-link prev" href="{{ page.previous.url | relative_url }}">
+        <span class="post-nav-label">Earlier</span>
+        <span class="post-nav-title">{{ page.previous.title | escape }}</span>
+      </a>
+      {%- endif %}
+      {%- if page.next %}
+      <a class="post-nav-link next" href="{{ page.next.url | relative_url }}">
+        <span class="post-nav-label">Later</span>
+        <span class="post-nav-title">{{ page.next.title | escape }}</span>
+      </a>
+      {%- endif %}
+    </div>
+    <p class="return"><a href="{{ '/' | relative_url }}#thoughts">All thoughts</a></p>
+  </nav>
+</article>
