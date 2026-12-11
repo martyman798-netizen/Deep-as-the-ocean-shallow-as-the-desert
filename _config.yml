@@ -23,7 +23,7 @@ url: "https://deep-as-the-ocean-shallow-as-the-desert.pages.dev"
 world:
   desert:
     name: "The desert"
-    line: "Wide and bright and simple, where a thought is only what it is."
+    line: "Wide, bright and simple, where a thought is only what it is."
   shore:
     name: "The shore"
     line: "Where the two meet."
