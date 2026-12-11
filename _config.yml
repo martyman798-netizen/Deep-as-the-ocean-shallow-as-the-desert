@@ -21,15 +21,21 @@ url: "https://deep-as-the-ocean-shallow-as-the-desert.pages.dev"
 # The words that appear as you travel through the world on the home
 # page. Change them freely; leave a line empty ("") to show just the name.
 world:
+  # Up: rising off the dunes into the night sky. Thoughts with
+  # "place: sky" are the stars up there.
   desert:
     name: "The desert"
     line: "Wide, bright and simple, where a thought is only what it is."
+  stars:
+    name: "The stars"
+    line: "Reach for one. Each holds a single thought."
+  # Down: over the beach and into the sea.
   shore:
     name: "The shore"
     line: "Where the two meet."
   ocean:
     name: "The deep"
-    line: "Where an idea has been sinking for years."
+    line: "Where the truth might hurt, and still feel good."
   # The layers of the sea, met one after another on the way down.
   twilight:
     name: "The twilight"
@@ -42,12 +48,15 @@ world:
     line: "Slow thoughts, under a great weight of water."
   trench:
     name: "The trench"
-    line: "Down to what holds it all together."
-  # The one node at the very bottom. Until a thought has "place: core",
-  # it rests there unlit, with these words beside it.
+    line: "Down to where the treasure lies."
+  # The treasure at the very bottom. On the way down it is dark and shows
+  # "name" and "line"; when you reach it, it opens and shows "found" and
+  # "reveal". (Give a thought "place: core" to put that thought there instead.)
   core:
     name: "What holds it all together"
     line: "Not yet known."
+    found: "The treasure"
+    reveal: "Perhaps our last invention?"
   end: "Some days the mind goes down for miles. Some days it stretches flat to the horizon. Neither is the lesser day."
 
 # ---------------------------------------------------------------

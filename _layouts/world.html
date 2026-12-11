@@ -13,7 +13,9 @@ layout: default
 {
   "core": {
     "name": {{ words.core.name | default: "What holds it all together" | jsonify }},
-    "line": {{ words.core.line | default: "Not yet known." | jsonify }}
+    "line": {{ words.core.line | default: "Not yet known." | jsonify }},
+    "found": {{ words.core.found | default: "The treasure" | jsonify }},
+    "reveal": {{ words.core.reveal | default: "Perhaps our last invention?" | jsonify }}
   },
   "thoughts": [
   {%- for post in journey %}
@@ -43,18 +45,24 @@ layout: default
   </h1>
   <div class="horizon horizon--dawn" aria-hidden="true"></div>
   {%- if site.posts.size > 0 %}
-  <a class="descend rise rise-3" href="#thoughts"><span class="descend-plain">Begin</span><span class="descend-world">Scroll to wander</span></a>
+  <a class="descend rise rise-3" href="#thoughts"><span class="descend-plain">Begin</span><span class="descend-world">Up to the stars, down into the sea</span></a>
   {%- endif %}
 </section>
 
 <div class="world-stage" aria-hidden="true">
   <canvas class="world-canvas"></canvas>
   <div class="world-captions">
-    <p class="world-caption world-caption--on-sand" data-range="-200,180">
+    {%- comment -%} On the way up, at these heights above the dunes. {%- endcomment %}
+    <p class="world-caption" data-sky="20,170">
       <span class="world-caption-name">{{ words.desert.name | default: "The desert" }}</span>
       <span class="world-caption-line">{{ words.desert.line }}</span>
     </p>
-    <p class="world-caption" data-range="590,742">
+    <p class="world-caption" data-sky="300,700">
+      <span class="world-caption-name">{{ words.stars.name | default: "The stars" }}</span>
+      <span class="world-caption-line">{{ words.stars.line }}</span>
+    </p>
+    {%- comment -%} On the way down, at these distances out from the dunes. {%- endcomment %}
+    <p class="world-caption" data-range="640,770">
       <span class="world-caption-name">{{ words.shore.name | default: "The shore" }}</span>
       <span class="world-caption-line">{{ words.shore.line }}</span>
     </p>
@@ -89,14 +97,14 @@ layout: default
   <div class="gauge-rail">
     <span class="gauge-fill"></span>
     <ol class="gauge-stops">
-      <li><button type="button" data-travel="desert">Desert</button></li>
+      <li><button type="button" data-travel="sky">Stars</button></li>
       <li><button type="button" data-travel="shore">Shore</button></li>
       <li><button type="button" data-travel="ocean">Deep</button></li>
       <li><button type="button" data-travel="abyss">Abyss</button></li>
       <li><button type="button" data-travel="bottom">Bottom</button></li>
     </ol>
   </div>
-  <p class="gauge-readout" aria-hidden="true"><span class="gauge-label">Altitude</span> <span class="gauge-value">+90 m</span></p>
+  <p class="gauge-readout" aria-hidden="true"><span class="gauge-label">Altitude</span> <span class="gauge-value">+12 m</span></p>
 </nav>
 
 <a class="world-index" href="{{ '/thoughts/' | relative_url }}">Index</a>
@@ -104,7 +112,7 @@ layout: default
 <section class="world-end" aria-label="The bottom of the sea">
   <p class="world-end-line">{{ words.end | default: "The bottom of the sea is quiet too." }}</p>
   <p class="world-end-links">
-    <button type="button" data-rise>Rise to the surface</button>
+    <button type="button" data-rise>Back to the shore</button>
     <span aria-hidden="true">&middot;</span>
     <a href="{{ '/thoughts/' | relative_url }}">All thoughts</a>
   </p>

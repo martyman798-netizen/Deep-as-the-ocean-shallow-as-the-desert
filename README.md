@@ -2,7 +2,7 @@
 
 A quiet place to share inner ideas.
 
-The home page is a world you travel through. Scrolling carries you across the desert dunes, down to the shore, under the surface of the sea and into the deep. It is drawn like a print on paper: a few flat inks for each place (cream, terracotta and ink in the desert, teal and indigo fading to near black in the sea), light in hard bands, and a fine grain over everything. Each thought is a landmark on the way: a standing stone, a cairn of stones or a drifting light. The reading pages stay calm and plain.
+The home page is a world you travel through. It opens at night on the dunes, looking out over the beach to the sea under a low moon. From there you can go two ways. Scroll up and you rise into the sky, where your thoughts are stars you can reach for. Scroll down and you walk to the shore and sink into the sea, where the truth might hurt and still feel good, all the way to a treasure at the bottom. It is drawn like a print on paper: a few flat inks, light in hard bands, and a fine grain over everything. The reading pages stay calm and plain.
 
 The site has two moods. **Desert** is warm and light. **Ocean** is deep and dark. It follows the reader's device setting, and readers can switch with the *Desert / Ocean* control in the corner.
 
@@ -24,7 +24,7 @@ Each thought is one text file in the `_posts` folder. You can write one straight
    ```markdown
    ---
    title: On stillness
-   place: desert
+   place: sky
    ---
 
    Your first paragraph. Its first letter becomes a large initial.
@@ -44,12 +44,14 @@ Each thought is one text file in the `_posts` folder. You can write one straight
 
 | `place:` | Where it appears |
 | --- | --- |
-| `desert` | a standing stone among the dunes, for the wide, bright, simple thoughts |
-| `shore` | a cairn of stones at the waterline, where the two meet (used if you leave `place` out) |
-| `ocean` | a light drifting in the deep, for the ideas that have been sinking for years |
-| `core` | the one node at the very bottom of the sea, which holds all the others together |
+| `sky` | a star up in the night sky, for the light, simple thoughts (`desert` means the same) |
+| `shore` | a cairn of stones on the beach, where the two meet (used if you leave `place` out) |
+| `ocean` | a light drifting in the deep, for the truths that might hurt and still feel good |
+| `core` | the very bottom of the sea, in place of the treasure (see below) |
 
-The journey goes deeper and deeper: past the shore into the twilight, the midnight and the abyss, and down a trench to about 11,000 metres. Thoughts with `place: ocean` are spread along the whole way down, oldest highest. At the bottom rests a single node with a thread of light rising from it to every other thought. Until you know what it is, it stays dark and says *Not yet known*. When you do, give that one thought `place: core` and it lights up and opens like the others. Only one thought can hold that place; if more than one says `core`, the first is used and the rest join the ocean.
+Thoughts with `place: sky` are spread up through the sky, oldest lowest. Thoughts with `place: ocean` are spread along the whole way down, past the twilight, the midnight and the abyss, and down a trench to about 11,000 metres, oldest highest.
+
+At the bottom lies the treasure, with a thread of light rising from it to every thought in the sea. On the way down it is dark and says *Not yet known*. When you reach it, it opens and asks: *Perhaps our last invention?* Those words are under `core:` in `_config.yml`. If you would rather put one of your thoughts there, give it `place: core`; it is then lit from the start and opens like the others. Only one thought can hold that place; if more than one says `core`, the first is used and the rest join the ocean.
 
 In the world, the oldest thought is met first. In the list at `/thoughts/`, thoughts appear newest first. Each one gets a Roman numeral in the order it was written. To edit or remove a thought, edit or delete its file.
 
@@ -97,10 +99,10 @@ In your Cloudflare Pages project, open **Custom domains → Set up a custom doma
 
 ## The world on the home page
 
-- **Getting around.** Scroll, swipe, or use the arrow keys, Page Down and Space. The rail on the right shows how far down you are. Click *Desert*, *Shore*, *Deep*, *Abyss* or *Bottom*, or one of the dots, to travel there. Click a landmark or its label to read the thought.
+- **Getting around.** The page opens in the middle, on the dunes. Scroll, swipe or use the arrow keys, Page Up and Page Down to go up into the sky or down into the sea. The rail on the right shows where you are, from the top of the sky to the bottom of the sea. Click *Stars*, *Shore*, *Deep*, *Abyss* or *Bottom*, or one of the dots, to travel there. Click a star, a landmark or its label to read the thought.
 - **Keyboard and screen readers.** Every label is a real link. Pressing Tab moves from thought to thought, and the world travels to each one.
 - **Coming back.** *Back into the world* at the end of a thought returns you to that thought's landmark. The browser's back button returns you to where you were.
-- **The words along the way.** The names and lines for each zone and layer of the sea, the words beside the unknown node at the bottom, and the closing words are all under `world:` in `_config.yml`.
+- **The words along the way.** The names and lines for the sky, the shore and each layer of the sea, the words of the treasure at the bottom, and the closing words are all under `world:` in `_config.yml`.
 - **When it can't run.** If a browser has no WebGL or JavaScript, the home page shows the plain title and list of thoughts instead. For readers who ask their device for reduced motion, the world moves straight to where they scroll, with no easing.
 
 The world is built with [three.js](https://threejs.org/) (MIT licence), kept in `assets/js/lib/` so the site needs nothing from other servers. The scene itself lives in `assets/js/world.js`.
