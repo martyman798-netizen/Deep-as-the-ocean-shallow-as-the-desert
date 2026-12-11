@@ -2,6 +2,8 @@
 
 A quiet place to share inner ideas.
 
+The home page is a world you travel through. Scrolling carries you across desert dunes at dusk, down to the shore, under the surface of the sea and into the deep. Each thought is a landmark on the way: a standing stone, a cairn of stones or a drifting light. The reading pages stay calm and plain.
+
 The site has two moods. **Desert** is warm and light. **Ocean** is deep and dark. It follows the reader's device setting, and readers can switch with the *Desert / Ocean* control in the corner.
 
 ---
@@ -22,6 +24,7 @@ Each thought is one text file in the `_posts` folder. You can write one straight
    ```markdown
    ---
    title: On stillness
+   place: desert
    ---
 
    Your first paragraph. Its first letter becomes a large initial.
@@ -37,7 +40,15 @@ Each thought is one text file in the `_posts` folder. You can write one straight
 
 4. Choose **Commit changes**. The site updates by itself in a minute or two.
 
-Thoughts appear newest first. Each one gets a Roman numeral in the order it was written. To edit or remove a thought, edit or delete its file.
+`place` says where the thought lives in the world (you can leave it out):
+
+| `place:` | Where it appears |
+| --- | --- |
+| `desert` | a standing stone among the dunes, for the wide, bright, simple thoughts |
+| `shore` | a cairn of stones at the waterline, where the two meet (used if you leave `place` out) |
+| `ocean` | a light drifting in the deep, for the ideas that have been sinking for years |
+
+In the world, the oldest thought is met first. In the list at `/thoughts/`, thoughts appear newest first. Each one gets a Roman numeral in the order it was written. To edit or remove a thought, edit or delete its file.
 
 ### Small things you can do in a post
 
@@ -81,6 +92,18 @@ In your Cloudflare Pages project, open **Custom domains → Set up a custom doma
 
 ---
 
+## The world on the home page
+
+- **Getting around.** Scroll, swipe, or use the arrow keys, Page Down and Space. The rail on the right shows how far down you are. Click *Desert*, *Shore*, *Deep* or *Abyss*, or one of the dots, to travel there. Click a landmark or its label to read the thought.
+- **Keyboard and screen readers.** Every label is a real link. Pressing Tab moves from thought to thought, and the world travels to each one.
+- **Coming back.** *Back into the world* at the end of a thought returns you to that thought's landmark. The browser's back button returns you to where you were.
+- **The words along the way.** The names and lines that appear in each zone, and the closing words at the bottom of the sea, are under `world:` in `_config.yml`.
+- **When it can't run.** If a browser has no WebGL or JavaScript, the home page shows the plain title and list of thoughts instead. For readers who ask their device for reduced motion, the world moves straight to where they scroll, with no easing.
+
+The world is built with [three.js](https://threejs.org/) (MIT licence), kept in `assets/js/lib/` so the site needs nothing from other servers. The scene itself lives in `assets/js/world.js`.
+
+---
+
 ## Making it yours
 
 Open `_config.yml`:
@@ -111,9 +134,12 @@ Open http://localhost:4000. The page reloads as you save posts.
 
 ```
 _posts/            your thoughts, one Markdown file each
-_layouts/          page templates: home, post, and the shared frame
-_includes/         small helpers (Roman numerals)
+_layouts/          page templates: the world (home), post, and the shared frame
+_includes/         small helpers (Roman numerals, the list of thoughts)
 assets/css/        the stylesheet
+assets/js/world.js the 3D world on the home page
+assets/js/lib/     three.js, the 3D library it uses
+thoughts.html      the plain list of all thoughts, at /thoughts/
 assets/favicon.svg the little sun-on-the-horizon icon
 _config.yml        site settings
 index.html         the home page

@@ -1,5 +1,6 @@
 ---
 title: Deep as the ocean, shallow as the desert
+place: ocean
 ---
 
 The ocean and the desert look like opposites. One is all depth, the other all surface. One hides everything beneath it; the other hides nothing at all.

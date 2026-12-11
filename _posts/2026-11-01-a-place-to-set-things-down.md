@@ -1,5 +1,6 @@
 ---
 title: A place to set things down
+place: desert
 ---
 
 Some thoughts arrive like weather. They roll in, they stay a while, and then they are gone, and you are left trying to remember the shape of the sky.

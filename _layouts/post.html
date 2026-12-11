@@ -40,6 +40,10 @@ layout: default
       </a>
       {%- endif %}
     </div>
-    <p class="return"><a href="{{ '/' | relative_url }}#thoughts">All thoughts</a></p>
+    <p class="return">
+      <a href="{{ '/' | relative_url }}#{{ page.slug }}">Back into the world</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="{{ '/thoughts/' | relative_url }}">All thoughts</a>
+    </p>
   </nav>
 </article>

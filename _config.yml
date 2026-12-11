@@ -18,6 +18,20 @@ author: ""
 # search engines.
 url: "https://deep-as-the-ocean-shallow-as-the-desert.pages.dev"
 
+# The words that appear as you travel through the world on the home
+# page. Change them freely; leave a line empty ("") to show just the name.
+world:
+  desert:
+    name: "The desert"
+    line: "Wide and bright and simple, where a thought is only what it is."
+  shore:
+    name: "The shore"
+    line: "Where the two meet."
+  ocean:
+    name: "The deep"
+    line: "Where an idea has been sinking for years."
+  end: "Some days the mind goes down for miles. Some days it stretches flat to the horizon. Neither is the lesser day."
+
 # ---------------------------------------------------------------
 #  You normally don't need to touch anything below this line.
 # ---------------------------------------------------------------

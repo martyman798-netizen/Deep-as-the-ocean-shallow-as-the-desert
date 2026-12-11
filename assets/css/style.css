@@ -734,11 +734,487 @@ a { color: inherit; }
 }
 
 /* ---------------------------------------------------------------------
+   The world (home page)
+
+   While the 3D world is running, the page is a tall empty track you
+   scroll through, with a fixed scene behind everything. If it can't
+   run, all of this stays hidden and the plain title page and list of
+   thoughts show instead.
+   --------------------------------------------------------------------- */
+
+.world-stage,
+.world-track,
+.world-beacons,
+.world-gauge,
+.world-index,
+.world-end,
+.descend-world { display: none; }
+
+.world {
+  --w-ink: #fbf4ea;
+  --w-soft: rgba(251, 244, 234, 0.78);
+  --w-faint: rgba(251, 244, 234, 0.38);
+  --w-shadow: 0 1px 2px rgba(18, 14, 20, 0.45), 0 0 26px rgba(18, 14, 20, 0.55);
+}
+
+/* The world is on: JavaScript ran and nothing has failed. */
+.js:not(.world-failed) .world { background: #070d16; }
+.js:not(.world-failed) .world .sky,
+.js:not(.world-failed) .world-fallback { display: none; }
+
+.js:not(.world-failed) .world-track {
+  display: block;
+  height: 1100vh;
+}
+
+.js:not(.world-failed) .world-stage {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.world-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+/* A soft vignette, like looking through a lens. */
+.world-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(6, 8, 14, 0.38) 100%);
+}
+
+/* A veil that lifts once the first frame is drawn, falls again on leaving,
+   and flashes when you break the surface of the sea. */
+.world-veil {
+  position: absolute;
+  inset: 0;
+  background: #0b0f17;
+  pointer-events: none;
+  transition: opacity 2.2s var(--ease), background-color 0.6s var(--ease);
+}
+.world-ready .world-veil { opacity: 0; }
+.world-ready.world-leaving .world-veil {
+  opacity: 1;
+  background: var(--bg);
+  transition: opacity 0.6s var(--ease);
+}
+.world-splash .world-veil { animation: splash 1.4s var(--ease); }
+
+@keyframes splash {
+  0%   { opacity: 0; background: #d9fbf6; }
+  12%  { opacity: 0.55; background: #d9fbf6; }
+  100% { opacity: 0; background: #0f4c63; }
+}
+
+/* The title, floating over the dunes at the start. */
+.js:not(.world-failed) .world-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  min-height: 0;
+  color: var(--w-ink);
+  text-shadow: var(--w-shadow);
+  opacity: var(--intro, 1);
+  pointer-events: none;
+}
+.js:not(.world-failed) .world-intro .eyebrow { color: var(--w-soft); }
+.js:not(.world-failed) .world-intro .horizon {
+  background: linear-gradient(90deg, transparent, var(--w-faint) 25%, var(--w-soft) 50%, var(--w-faint) 75%, transparent);
+}
+.js:not(.world-failed) .world-intro .horizon::after { display: none; }
+.js:not(.world-failed) .world-intro .descend { color: var(--w-soft); }
+.js:not(.world-failed) .world-intro .descend::after { background: linear-gradient(var(--w-soft), transparent); }
+.js:not(.world-failed) .descend-plain { display: none; }
+.js:not(.world-failed) .descend-world { display: inline; }
+.world-ready:not(.world-at-start) .world-intro { visibility: hidden; }
+
+/* Header and the way to the plain index. */
+.js:not(.world-failed) .world .site-header {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+}
+.js:not(.world-failed) .world .site-header > * { pointer-events: auto; }
+.js:not(.world-failed) .world .tide { display: none; }
+.js:not(.world-failed) .world .site-mark {
+  color: var(--w-soft);
+  text-shadow: var(--w-shadow);
+  transition: opacity 1.2s var(--ease), color 0.8s var(--ease);
+}
+.js:not(.world-failed) .world .site-mark:hover { color: var(--w-ink); }
+.world-at-start .world .site-mark { opacity: 0; pointer-events: none; }
+.world-failed .world .site-mark { display: none; }
+
+.js:not(.world-failed) .world-index {
+  display: block;
+  position: fixed;
+  top: 1.5rem;
+  right: var(--gutter);
+  z-index: 4;
+  padding: 0.35rem 0.25rem;
+  font-size: 1.05rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+  color: var(--w-soft);
+  text-decoration: none;
+  text-shadow: var(--w-shadow);
+  transition: color 0.8s var(--ease);
+}
+.world-index:hover { color: var(--w-ink); }
+
+/* Words along the way. */
+.world-captions {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.world-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 13vh;
+  width: min(90vw, 40rem);
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--w-ink);
+  text-shadow: var(--w-shadow);
+  opacity: 0;
+  visibility: hidden;
+}
+.world-caption-name {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  line-height: 1;
+}
+.world-caption-line {
+  display: block;
+  margin-top: 1.1rem;
+  font-size: 1.12rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.22em;
+  color: var(--w-soft);
+  text-wrap: balance;
+}
+.world-caption-line:empty { display: none; }
+
+/* A label above each landmark. They are real links. */
+.js:not(.world-failed) .world-beacons {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.beacon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(19rem, 70vw);
+  translate: -50% calc(-100% - 1rem);
+  padding: 0.4rem 0.6rem 0.9rem;
+  text-align: center;
+  color: var(--w-ink);
+  text-decoration: none;
+  text-shadow: var(--w-shadow);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.beacon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.6rem;
+  width: 1px;
+  height: 1.1rem;
+  background: linear-gradient(var(--w-soft), transparent);
+}
+.beacon-numeral {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--w-soft);
+}
+.beacon-title {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.beacon-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.9s var(--ease), opacity 0.9s var(--ease);
+}
+.beacon-more > * { overflow: hidden; }
+.beacon-excerpt {
+  display: block;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: var(--w-soft);
+  text-wrap: pretty;
+}
+.beacon-date {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+  color: var(--w-soft);
+}
+.beacon.is-near .beacon-more,
+.beacon.is-active .beacon-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.beacon.is-near .beacon-excerpt { margin-top: 0.6rem; }
+.beacon:focus-visible { outline-color: var(--w-soft); }
+.beacon.is-active .beacon-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--w-faint);
+}
+.beacon-more > span { min-height: 0; }
+
+/* The gauge: how far you've come, and where you can jump to. */
+.js:not(.world-failed) .world-gauge {
+  display: block;
+  position: fixed;
+  right: calc(var(--gutter) + 0.4rem);
+  top: 50%;
+  z-index: 4;
+  transform: translateY(-55%);
+  color: var(--w-soft);
+  text-shadow: var(--w-shadow);
+  transition: opacity 1.2s var(--ease);
+}
+.world-ready.world-at-start .world-gauge { opacity: 0.55; }
+
+.gauge-rail {
+  position: relative;
+  width: 1px;
+  height: min(42vh, 22rem);
+  background: var(--w-faint);
+}
+.gauge-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--w-ink);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.gauge-rail::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--p, 0) * 100%);
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--w-ink);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(10, 16, 24, 0.35);
+}
+.gauge-stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gauge-stops li {
+  position: absolute;
+  right: 0.9rem;
+  top: calc(var(--at, 0) * 100%);
+  transform: translateY(-50%);
+}
+.gauge-stops button,
+.world-end button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0.2rem 0.1rem;
+  font: inherit;
+  font-size: 0.98rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.18em;
+  color: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  transition: color 0.6s var(--ease);
+}
+.gauge-stops button:hover,
+.world-end button:hover { color: var(--w-ink); }
+.gauge-stops li::after {
+  content: "";
+  position: absolute;
+  right: -0.9rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--w-faint);
+}
+
+.gauge-dot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--at, 0) * 100%);
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.gauge-dot::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--w-ink);
+  opacity: 0.85;
+  transition: transform 0.4s var(--ease);
+}
+.gauge-dot:hover::before { transform: scale(1.6); }
+.gauge-dot--ocean::before { background: #a9ecff; }
+.gauge-dot--desert::before { background: #ffd8a6; }
+
+.gauge-readout {
+  position: absolute;
+  right: -0.2rem;
+  top: calc(100% + 1.4rem);
+  margin: 0;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.gauge-label {
+  display: block;
+  font-size: 0.9rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.2em;
+  color: var(--w-faint);
+}
+.gauge-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--w-ink);
+}
+
+/* The bottom of the sea. */
+.js:not(.world-failed) .world-end {
+  display: block;
+  position: fixed;
+  left: 50%;
+  top: 34vh;
+  z-index: 3;
+  width: min(88vw, 36rem);
+  transform: translate(-50%, 12px);
+  text-align: center;
+  color: var(--w-ink);
+  text-shadow: var(--w-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.6s var(--ease), transform 1.6s var(--ease), visibility 0s linear 1.6s;
+}
+.world-ready.world-at-end .world-end {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 1.6s var(--ease), transform 1.6s var(--ease), visibility 0s;
+}
+.world-end-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.world-end-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 2rem 0 0;
+  color: var(--w-soft);
+}
+.world-end-links a {
+  font-size: 0.98rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  transition: color 0.6s var(--ease);
+}
+.world-end-links a:hover { color: var(--w-ink); }
+
+/* The footer surfaces at the very end, over the deep. */
+.js:not(.world-failed) .world .site-footer {
+  position: relative;
+  z-index: 3;
+  color: var(--w-soft);
+  text-shadow: var(--w-shadow);
+}
+.js:not(.world-failed) .world .site-footer .horizon {
+  background: linear-gradient(90deg, transparent, var(--w-faint) 25%, var(--w-soft) 50%, var(--w-faint) 75%, transparent);
+}
+.js:not(.world-failed) .world .site-footer .horizon::after { display: none; }
+.js:not(.world-failed) .world .footer-meta a { border-color: var(--w-faint); }
+
+/* The plain index of thoughts. */
+.thoughts--index { padding-top: clamp(8.5rem, 24vh, 14rem); }
+.thoughts--index .section-label { margin-bottom: clamp(3.5rem, 9vh, 6rem); }
+.thoughts--index .thought-list { margin-bottom: 0; }
+
+/* ---------------------------------------------------------------------
    Small screens
    --------------------------------------------------------------------- */
 
 @media (max-width: 40rem) {
   .site-mark-rest { display: none; }
+
+  /* On a phone the gauge shrinks to a thin rail at the edge. */
+  .js:not(.world-failed) .world-gauge { right: 1.1rem; }
+  .gauge-rail { height: 28vh; }
+  .gauge-stops li::after { display: none; }
+  .gauge-stops button {
+    position: absolute;
+    right: -0.9rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    overflow: hidden;
+    color: transparent;
+    text-shadow: none;
+    transform: translateY(-50%);
+  }
+  .gauge-readout { right: -0.4rem; }
+  .gauge-label { font-size: 0.8rem; }
+  .gauge-value { font-size: 1.05rem; }
+  .world-caption { bottom: 10vh; }
+  .beacon { max-width: 62vw; }
 
   .post-nav { grid-template-columns: 1fr; gap: 2.25rem; }
   .post-nav-link,

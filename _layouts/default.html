@@ -9,6 +9,7 @@
   <script>
     /* Apply the reader's chosen theme before the page paints. */
     (function () {
+      document.documentElement.classList.add("js");
       try {
         var t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
@@ -22,16 +23,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  {%- if page.layout == "world" %}
+  <link rel="modulepreload" href="{{ '/assets/js/lib/three.min.js' | relative_url }}">
+  <link rel="modulepreload" href="{{ '/assets/js/world.js' | relative_url }}">
+  {%- endif %}
 </head>
 <body class="{{ page.layout | default: 'page' }}">
   <a class="skip" href="#main">Skip to content</a>
   <div class="sky" aria-hidden="true"></div>
 
   <header class="site-header">
-    {%- unless page.layout == "home" %}
     {%- assign title_parts = site.title | split: ", " %}
     <a class="site-mark" href="{{ '/' | relative_url }}">{{ title_parts[0] }}{% if title_parts.size > 1 %}<span class="site-mark-rest">, {{ title_parts[1] }}</span>{% endif %}</a>
-    {%- endunless %}
     <div class="tide" role="group" aria-label="Colour theme">
       <button type="button" data-set-theme="light" aria-pressed="false">Desert</button>
       <span class="tide-sep" aria-hidden="true">/</span>
