@@ -47,6 +47,9 @@ Each thought is one text file in the `_posts` folder. You can write one straight
 | `desert` | a standing stone among the dunes, for the wide, bright, simple thoughts |
 | `shore` | a cairn of stones at the waterline, where the two meet (used if you leave `place` out) |
 | `ocean` | a light drifting in the deep, for the ideas that have been sinking for years |
+| `core` | the one node at the very bottom of the sea, which holds all the others together |
+
+The journey goes deeper and deeper: past the shore into the twilight, the midnight and the abyss, and down a trench to about 11,000 metres. Thoughts with `place: ocean` are spread along the whole way down, oldest highest. At the bottom rests a single node with a thread of light rising from it to every other thought. Until you know what it is, it stays dark and says *Not yet known*. When you do, give that one thought `place: core` and it lights up and opens like the others. Only one thought can hold that place; if more than one says `core`, the first is used and the rest join the ocean.
 
 In the world, the oldest thought is met first. In the list at `/thoughts/`, thoughts appear newest first. Each one gets a Roman numeral in the order it was written. To edit or remove a thought, edit or delete its file.
 
@@ -94,10 +97,10 @@ In your Cloudflare Pages project, open **Custom domains → Set up a custom doma
 
 ## The world on the home page
 
-- **Getting around.** Scroll, swipe, or use the arrow keys, Page Down and Space. The rail on the right shows how far down you are. Click *Desert*, *Shore*, *Deep* or *Abyss*, or one of the dots, to travel there. Click a landmark or its label to read the thought.
+- **Getting around.** Scroll, swipe, or use the arrow keys, Page Down and Space. The rail on the right shows how far down you are. Click *Desert*, *Shore*, *Deep*, *Abyss* or *Bottom*, or one of the dots, to travel there. Click a landmark or its label to read the thought.
 - **Keyboard and screen readers.** Every label is a real link. Pressing Tab moves from thought to thought, and the world travels to each one.
 - **Coming back.** *Back into the world* at the end of a thought returns you to that thought's landmark. The browser's back button returns you to where you were.
-- **The words along the way.** The names and lines that appear in each zone, and the closing words at the bottom of the sea, are under `world:` in `_config.yml`.
+- **The words along the way.** The names and lines for each zone and layer of the sea, the words beside the unknown node at the bottom, and the closing words are all under `world:` in `_config.yml`.
 - **When it can't run.** If a browser has no WebGL or JavaScript, the home page shows the plain title and list of thoughts instead. For readers who ask their device for reduced motion, the world moves straight to where they scroll, with no easing.
 
 The world is built with [three.js](https://threejs.org/) (MIT licence), kept in `assets/js/lib/` so the site needs nothing from other servers. The scene itself lives in `assets/js/world.js`.

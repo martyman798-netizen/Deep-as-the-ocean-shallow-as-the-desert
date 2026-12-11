@@ -7,6 +7,9 @@
      place: desert   a standing stone among the dunes
      place: shore    a cairn of stones at the waterline (the default)
      place: ocean    a light drifting in the deep
+     place: core     the one node at the very bottom, which holds it all
+                     together (until a thought takes this place, it waits
+                     there, unknown)
 
    The page underneath is ordinary: a tall, empty "track" you scroll
    through, and real links for every thought, so keyboards, screen
@@ -88,6 +91,8 @@ function start() {
      ------------------------------------------------------------------- */
 
   const SHORE = 720;
+  const CORE_D = 3205; // where the bottom node rests
+  const TRENCH_FLOOR = -1440;
   const shoreAt = (x) => SHORE + 18 * Math.sin(x * 0.011) + 9 * Math.sin(x * 0.027 + 1.3);
 
   function duneHeight(x, D) {
@@ -111,6 +116,20 @@ function start() {
     const edge = 1060 + 25 * Math.sin(x * 0.013);
     h -= 480 * ss(edge, edge + 110, D);
     h += 40 * (fbm(x * 0.008, D * 0.008 + 20, 3) - 0.5) * ss(edge + 60, edge + 220, D);
+    // the abyssal plain keeps sloping down...
+    h -= Math.max(0, D - 1200) * 0.42;
+    // ...until it splits open into a trench that leads to the bottom
+    const open = ss(2380, 2620, D);
+    if (open > 0) {
+      const dx = Math.abs(x - pathX(D));
+      const width = 78 + 22 * Math.sin(D * 0.009);
+      const inside = 1 - ss(width * 0.5, width, dx);
+      const floor = TRENCH_FLOOR + 8 * (fbm(x * 0.02 + 9, D * 0.02, 3) - 0.5);
+      h += 30 * (fbm(x * 0.025 + 3, D * 0.025, 3) - 0.5) * open * (1 - inside);
+      h = mix(h, Math.min(h, floor), inside * open);
+      // the trench ends in a wall just beyond the bottom node
+      h = mix(h, -1250 + 40 * (fbm(x * 0.02, D * 0.02, 2) - 0.5), ss(CORE_D + 40, CORE_D + 180, D));
+    }
     return h;
   }
 
@@ -130,14 +149,14 @@ function start() {
   // How far along you are at each point of the scroll.
   const KEYS = [
     [0.0, -300],
-    [0.05, -265],
-    [0.4, 600],
-    [0.52, 760],
-    [0.58, 880],
-    [0.955, 1880],
-    [1.0, 1960],
+    [0.035, -265],
+    [0.28, 600],
+    [0.365, 760],
+    [0.405, 880],
+    [0.965, 3060],
+    [1.0, 3115],
   ];
-  const D_MIN = -320, D_MAX = 2000, D_STEP = 2;
+  const D_MIN = -320, D_MAX = 3320, D_STEP = 2;
   const P_STEPS = 2000;
 
   const rawD = new Float32Array(P_STEPS + 1);
@@ -171,9 +190,16 @@ function start() {
     y = mix(92, y, ss(-300, -100, D));
     y = mix(y, 3.2, ss(600, 742, D));
     y = mix(y, -22, ss(772, 880, D));
-    y = mix(y, -430, ss(1080, 1720, D));
-    y = mix(y, -500, ss(1700, 1960, D));
+    // then down, and down, and down
+    if (D > 1080) y = Math.max(-22 - (D - 1080) * 0.66, -1368);
     tableY[i] = y;
+  }
+  {
+    const soft = smooth(tableY, 50);
+    for (let i = 0; i < nD; i++) {
+      const D = D_MIN + i * D_STEP;
+      tableY[i] = mix(tableY[i], soft[i], ss(900, 1000, D));
+    }
   }
 
   function smooth(arr, radius) {
@@ -244,6 +270,8 @@ function start() {
     [140, C("#062b45")],
     [320, C("#03192c")],
     [520, C("#020c18")],
+    [900, C("#01070f")],
+    [1400, C("#010409")],
   ];
 
   const sunDir = new THREE.Vector3(-0.6, 0.15, -0.79).normalize();
@@ -514,7 +542,7 @@ function start() {
 
   const sandMat = litMaterial({ a: "#e7b585", b: "#c98a5e", rock: "#4d4446", ripples: true });
   const land = new THREE.Mesh(grid(-760, 790, small ? 220 : 300), sandMat);
-  const bed = new THREE.Mesh(grid(790, 2320, small ? 160 : 220), sandMat);
+  const bed = new THREE.Mesh(grid(790, 3560, small ? 240 : 330), sandMat);
   scene.add(land, bed);
 
   /* -------------------------------------------------------------------
@@ -888,10 +916,18 @@ function start() {
   const ZONES = {
     desert: { from: -110, to: 600 },
     shore: { from: 655, to: 745 },
-    ocean: { from: 900, to: 1860 },
+    ocean: { from: 900, to: 2960 },
   };
   const byPlace = { desert: [], shore: [], ocean: [] };
+  let coreThought = null;
   thoughts.forEach((t) => {
+    if (t.place === "core" || t.place === "bottom") {
+      if (!coreThought) {
+        coreThought = t;
+        return;
+      }
+      t.place = "ocean";
+    }
     const place = byPlace[t.place] ? t.place : "shore";
     t.place = place;
     byPlace[place].push(t);
@@ -980,16 +1016,192 @@ function start() {
   });
   markers.sort((a, b) => a.D - b.D);
 
+  /* -------------------------------------------------------------------
+     The bottom: one node that holds it all together. Until a thought
+     takes this place (place: core), it rests here dark and unknown.
+     ------------------------------------------------------------------- */
+
+  const known = coreThought ? 1 : 0;
+  const coreInfo = data.core || {};
+  const coreX = pathX(CORE_D);
+  const coreY = heightAt(coreX, CORE_D) + 32;
+  const core = new THREE.Group();
+  core.position.set(coreX, coreY, -CORE_D);
+  scene.add(core);
+
+  const pearl = new THREE.Mesh(
+    new THREE.SphereGeometry(5, 64, 40),
+    new THREE.ShaderMaterial({
+      uniforms: { ...U, uKnown: { value: known } },
+      vertexShader: litVertex,
+      fragmentShader: /* glsl */ `
+        ${COMMON}
+        uniform float uKnown;
+        varying vec3 vWp;
+        varying vec3 vN;
+        void main() {
+          vec3 V = normalize(cameraPosition - vWp);
+          vec3 n = normalize(vN);
+          float rim = pow(1.0 - max(dot(n, V), 0.0), 2.6);
+          float bands = 0.5 + 0.5 * sin(vWp.y * 0.9 + uTime * 0.35 + sin(vWp.x * 0.6 + uTime * 0.2) * 2.0);
+          vec3 tint = mix(vec3(0.5, 0.84, 0.96), vec3(0.74, 0.68, 1.0), bands);
+          float breath = 0.7 + 0.3 * sin(uTime * 0.55);
+          vec3 body = mix(vec3(0.006, 0.01, 0.016), vec3(0.55, 0.88, 1.0) * (0.6 + 0.4 * bands), uKnown);
+          vec3 col = body + tint * rim * (1.1 + 0.8 * uKnown) * breath;
+          float d = length(vWp - cameraPosition);
+          col = mix(col, uWaterFog, (1.0 - exp(-d * uWaterDensity)) * 0.45);
+          gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
+        }
+      `,
+    })
+  );
+  core.add(pearl);
+
+  const ringMat = new THREE.ShaderMaterial({
+    uniforms: { ...U, uOpacity: { value: known ? 0.55 : 0.3 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      varying vec3 vWp;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vWp = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      void main() {
+        float travel = 0.55 + 0.45 * sin(vUv.x * 6.2832 * 2.0 - uTime * 0.7);
+        gl_FragColor = vec4(vec3(0.7, 0.92, 1.0), uOpacity * travel);
+      }
+    `,
+  });
+  const rings = [];
+  [[10.5, 1.2, 0.3], [14, -0.5, 1.1], [18, 0.4, -0.7]].forEach(([r, a, b]) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 6, 220), ringMat);
+    ring.rotation.set(a, b, 0);
+    ring.renderOrder = 6;
+    core.add(ring);
+    rings.push(ring);
+  });
+  const coreLight = glow("#cfefff", 3, known ? 1.0 : 0.35);
+  core.add(coreLight, glow("#6fbde6", 46, known ? 0.2 : 0.1));
+
+  markers.push({
+    t: coreThought || {
+      id: "",
+      numeral: "",
+      title: coreInfo.name || "What holds it all together",
+      excerpt: coreInfo.line || "Not yet known.",
+      date: "",
+      url: "",
+    },
+    place: "core",
+    group: core,
+    light: coreLight,
+    baseStrength: coreLight.material.uniforms.uStrength.value,
+    top: 21,
+    y0: coreY,
+    D: CORE_D,
+    focusP: 1,
+    hover: 0,
+    el: null,
+    hit: { x: 0, y: 0, r: 0, visible: false },
+  });
+
+  // Threads of light, from the bottom up to every other thought.
+  const threadMat = new THREE.ShaderMaterial({
+    uniforms: { ...U, uOpacity: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      attribute float aT;
+      attribute float aSeed;
+      varying float vT;
+      varying float vSeed;
+      varying vec3 vWp;
+      void main() {
+        vT = aT;
+        vSeed = aSeed;
+        vWp = position;
+        gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uOpacity;
+      uniform float uWaterDensity;
+      varying float vT;
+      varying float vSeed;
+      varying vec3 vWp;
+      void main() {
+        float fadeUp = pow(1.0 - vT, 1.6);
+        float pulse = exp(-pow((fract(vT * 2.0 - uTime * 0.06 + vSeed) - 0.5) * 16.0, 2.0));
+        float fog = exp(-length(vWp - cameraPosition) * uWaterDensity * 0.35);
+        float a = fadeUp * (0.35 + 1.2 * pulse) * fog * uOpacity;
+        gl_FragColor = vec4(vec3(0.62, 0.9, 1.0), a);
+      }
+    `,
+  });
+  {
+    const pos = [], along = [], seeds = [];
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c1 = new THREE.Vector3(), c2 = new THREE.Vector3();
+    const point = (t, out) => {
+      const u = 1 - t;
+      return out.set(
+        u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
+        u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y,
+        u * u * u * a.z + 3 * u * u * t * c1.z + 3 * u * t * t * c2.z + t * t * t * b.z
+      );
+    };
+    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+    markers.forEach((m, k) => {
+      if (m.place === "core") return;
+      a.copy(core.position);
+      b.copy(m.group.position).add(new THREE.Vector3(0, m.top * 0.4, 0));
+      c1.copy(a).add(new THREE.Vector3((k % 2 ? 1 : -1) * 30, 260, 0));
+      c2.copy(b).add(new THREE.Vector3(0, -180, 60));
+      const N = 90;
+      for (let i = 0; i < N; i++) {
+        const t0 = i / N, t1 = (i + 1) / N;
+        point(t0, p0);
+        point(t1, p1);
+        pos.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z);
+        along.push(t0, t1);
+        seeds.push(k * 0.137, k * 0.137);
+      }
+    });
+    if (pos.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("aT", new THREE.Float32BufferAttribute(along, 1));
+      g.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 1));
+      const threads = new THREE.LineSegments(g, threadMat);
+      threads.frustumCulled = false;
+      threads.renderOrder = 6;
+      scene.add(threads);
+    }
+  }
+
   // Small living lights in the deep, drifting for no one.
   const wanderers = [];
   {
     const r2 = seeded(9);
     const tints = ["#9fe9ff", "#b7c8ff", "#8ff5dd"];
-    for (let i = 0; i < (small ? 26 : 44); i++) {
-      const D = mix(1000, 1990, r2());
+    for (let i = 0; i < (small ? 44 : 80); i++) {
+      const D = mix(1000, CORE_D - 30, r2());
       const g = glow(tints[i % 3], mix(1.2, 3.2, r2()), mix(0.35, 0.7, r2()));
-      const x = pathX(D) + (r2() < 0.5 ? -1 : 1) * mix(25, 140, r2());
-      const y = camYAt(D) + mix(-70, 45, r2());
+      const reach = D > 2450 ? 45 : 140;
+      const x = pathX(D) + (r2() < 0.5 ? -1 : 1) * mix(20, reach, r2());
+      const y = Math.max(camYAt(D) + mix(-70, 45, r2()), heightAt(x, D) + 6);
       g.position.set(x, y, -D);
       scene.add(g);
       wanderers.push({ g, x, y, seed: r2() * 100 });
@@ -1007,17 +1219,17 @@ function start() {
   };
 
   markers.forEach((m) => {
-    const a = document.createElement("a");
+    const a = document.createElement(m.t.url ? "a" : "div");
     a.className = "beacon beacon--" + m.place;
-    a.href = m.t.url;
+    if (m.t.url) a.href = m.t.url;
     a.innerHTML =
       '<span class="beacon-numeral"></span><span class="beacon-title"></span>' +
       '<span class="beacon-more"><span class="beacon-excerpt"></span><span class="beacon-date"></span></span>';
-    a.querySelector(".beacon-numeral").textContent = "No. " + m.t.numeral;
+    a.querySelector(".beacon-numeral").textContent = m.t.numeral ? "No. " + m.t.numeral : "Unknown";
     a.querySelector(".beacon-title").textContent = m.t.title;
     a.querySelector(".beacon-excerpt").textContent = m.t.excerpt;
     a.querySelector(".beacon-date").textContent = m.t.date;
-    a.addEventListener("click", (e) => {
+    if (m.t.url) a.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
       leave(m.t.url);
@@ -1037,12 +1249,17 @@ function start() {
   const gaugeLabel = document.querySelector(".gauge-label");
   const gaugeValue = document.querySelector(".gauge-value");
 
+  // Where the camera first reaches a given depth (in the gauge's metres).
+  function distanceForDepth(metres) {
+    for (let D = 760; D < D_MAX; D += 2) if (camYAt(D) * 8 <= -metres) return D;
+    return D_MAX;
+  }
   const STOPS = {
     desert: progressFor(-120),
     shore: progressFor(640),
     ocean: progressFor(860),
-    abyss: progressFor(1180),
-    end: 1,
+    abyss: progressFor(distanceForDepth(4000)),
+    bottom: 1,
   };
   document.querySelectorAll("[data-travel]").forEach((b) => {
     const p = STOPS[b.getAttribute("data-travel")];
@@ -1056,7 +1273,7 @@ function start() {
     dot.type = "button";
     dot.className = "gauge-dot gauge-dot--" + m.place;
     dot.style.setProperty("--at", m.focusP);
-    dot.setAttribute("aria-label", "Travel to " + m.t.title);
+    dot.setAttribute("aria-label", "Travel to " + (m.place === "core" ? "the bottom" : m.t.title));
     dot.title = m.t.title;
     dot.tabIndex = -1;
     dot.addEventListener("click", () => travelTo(m.focusP));
@@ -1067,6 +1284,11 @@ function start() {
   );
 
   const captions = [...document.querySelectorAll(".world-caption")].map((el) => {
+    const depth = el.getAttribute("data-depth");
+    if (depth) {
+      const from = distanceForDepth(Number(depth));
+      return { el, from, to: from + Number(el.getAttribute("data-span") || 240) };
+    }
     const range = (el.getAttribute("data-range") || "0,0").split(",").map(Number);
     return { el, from: range[0], to: range[1] };
   });
@@ -1102,7 +1324,7 @@ function start() {
   let picked = null;
   canvas.addEventListener("click", (e) => {
     const m = pick(e.clientX, e.clientY);
-    if (m) leave(m.t.url);
+    if (m && m.t.url) leave(m.t.url);
   });
 
   function pick(px, py) {
@@ -1144,7 +1366,7 @@ function start() {
   if ("scrollRestoration" in history) history.scrollRestoration = "auto";
   html.style.scrollBehavior = "auto";
   const wanted = decodeURIComponent((location.hash || "").slice(1));
-  const arrival = markers.find((m) => m.t.id === wanted);
+  const arrival = wanted ? markers.find((m) => m.t.id === wanted) : null;
   if (arrival) {
     window.scrollTo({ top: arrival.focusP * scrollMax(), behavior: "instant" });
     history.replaceState(null, "", location.pathname + location.search);
@@ -1224,6 +1446,8 @@ function start() {
 
     const ahead = D + 70;
     lookAt.set(pathX(ahead), mix(camPos.y, camYAt(ahead), 0.75), -ahead);
+    // At the very end, look down at what lies on the bottom.
+    lookAt.lerp(core.position, ss(2900, 3115, D));
     // At the very start, look out over the dunes to the sea.
     const introLook = 1 - ss(-290, -120, D);
     lookAt.y = mix(lookAt.y, camPos.y - 16, introLook);
@@ -1254,7 +1478,7 @@ function start() {
     const depth = Math.max(0, -camPos.y);
     waterFogAt(depth, waterColor);
     U.uWaterFog.value.copy(waterColor);
-    U.uWaterDensity.value = mix(0.014, 0.017, ss(0, 300, depth));
+    U.uWaterDensity.value = mix(mix(0.014, 0.017, ss(0, 300, depth)), 0.012, ss(900, 1300, depth));
     U.uLamp.value = ss(120, 420, depth);
     renderer.setClearColor(under ? waterColor : PAL.horizon);
     U.uSunColor.value.copy(sunBase).multiplyScalar(under ? 1.0 : 1.0);
@@ -1284,7 +1508,14 @@ function start() {
     const hoverPick = pointer.inside ? pick(pointer.px, pointer.py) : null;
     if (hoverPick !== picked) {
       picked = hoverPick;
-      canvas.style.cursor = picked ? "pointer" : "";
+      canvas.style.cursor = picked && picked.t.url ? "pointer" : "";
+    }
+    threadMat.uniforms.uOpacity.value = under ? ss(2250, 2950, D) * (known ? 0.9 : 0.6) : 0;
+    if (!reduceMotion && D > 2600) {
+      rings.forEach((r, i) => {
+        r.rotation.x += dt * 0.05 * (i + 1);
+        r.rotation.y += dt * 0.03 * (i % 2 ? -1 : 1);
+      });
     }
     if (!reduceMotion && under) {
       for (const w of wanderers) {
@@ -1297,7 +1528,7 @@ function start() {
     for (const m of markers) {
       const active = m.hovered || picked === m || document.activeElement === m.el;
       if (active) { focus = m; break; }
-      if (m.lastVis > 0.3 && m.lastDist < 90 && (!focus || m.lastDist < focus.lastDist)) focus = m;
+      if (m.lastVis > 0.3 && m.lastDist < (m.place === "core" ? 170 : 90) && (!focus || m.lastDist < focus.lastDist)) focus = m;
     }
     for (const m of markers) {
       if (m.place === "ocean" && !reduceMotion) {
@@ -1309,10 +1540,11 @@ function start() {
       const inFront = tmp.z < 1 && tmp.z > -1;
       const sx = (tmp.x * 0.5 + 0.5) * W;
       const sy = (-tmp.y * 0.5 + 0.5) * H;
-      const far = m.place === "ocean" ? 190 : m.place === "shore" ? 230 : 300;
+      const far = m.place === "core" ? 260 : m.place === "ocean" ? 190 : m.place === "shore" ? 230 : 300;
       let vis = inFront ? ss(far, far * 0.55, dist) * ss(6, 18, dist) * ss(0.02, 0.045, progress) : 0;
-      if (m.place !== "ocean" && under) vis = 0;
-      if (m.place === "ocean" && !under) vis = 0;
+      const sea = m.place === "ocean" || m.place === "core";
+      if (!sea && under) vis = 0;
+      if (sea && !under) vis = 0;
       const active = m.hovered || picked === m || document.activeElement === m.el;
       const near = focus === m;
       if (focus && !near) vis *= 0.55;
@@ -1350,7 +1582,7 @@ function start() {
       c.el.style.visibility = v > 0.001 ? "visible" : "hidden";
     }
     html.classList.toggle("world-at-start", progress < 0.025);
-    html.classList.toggle("world-at-end", progress > 0.97);
+    html.classList.toggle("world-at-end", progress > 0.985);
     html.style.setProperty("--intro", (1 - ss(0.0, 0.03, progress)).toFixed(3));
 
     renderer.render(scene, camera);

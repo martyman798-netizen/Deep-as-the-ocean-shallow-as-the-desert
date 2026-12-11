@@ -30,6 +30,24 @@ world:
   ocean:
     name: "The deep"
     line: "Where an idea has been sinking for years."
+  # The layers of the sea, met one after another on the way down.
+  twilight:
+    name: "The twilight"
+    line: "Where the last of the light gives out."
+  midnight:
+    name: "The midnight"
+    line: "No sunlight has ever reached this far."
+  abyss:
+    name: "The abyss"
+    line: "Slow thoughts, under a great weight of water."
+  trench:
+    name: "The trench"
+    line: "Down to what holds it all together."
+  # The one node at the very bottom. Until a thought has "place: core",
+  # it rests there unlit, with these words beside it.
+  core:
+    name: "What holds it all together"
+    line: "Not yet known."
   end: "Some days the mind goes down for miles. Some days it stretches flat to the horizon. Neither is the lesser day."
 
 # ---------------------------------------------------------------

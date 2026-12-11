@@ -11,6 +11,10 @@ layout: default
 
 <script type="application/json" id="world-data">
 {
+  "core": {
+    "name": {{ words.core.name | default: "What holds it all together" | jsonify }},
+    "line": {{ words.core.line | default: "Not yet known." | jsonify }}
+  },
   "thoughts": [
   {%- for post in journey %}
     {
@@ -58,6 +62,23 @@ layout: default
       <span class="world-caption-name">{{ words.ocean.name | default: "The deep" }}</span>
       <span class="world-caption-line">{{ words.ocean.line }}</span>
     </p>
+    {%- comment -%} The layers of the sea, shown as you pass these depths (in metres). {%- endcomment %}
+    <p class="world-caption" data-depth="200" data-span="150">
+      <span class="world-caption-name">{{ words.twilight.name | default: "The twilight" }}</span>
+      <span class="world-caption-line">{{ words.twilight.line }}</span>
+    </p>
+    <p class="world-caption" data-depth="1000" data-span="260">
+      <span class="world-caption-name">{{ words.midnight.name | default: "The midnight" }}</span>
+      <span class="world-caption-line">{{ words.midnight.line }}</span>
+    </p>
+    <p class="world-caption" data-depth="4000" data-span="260">
+      <span class="world-caption-name">{{ words.abyss.name | default: "The abyss" }}</span>
+      <span class="world-caption-line">{{ words.abyss.line }}</span>
+    </p>
+    <p class="world-caption" data-depth="6800" data-span="280">
+      <span class="world-caption-name">{{ words.trench.name | default: "The trench" }}</span>
+      <span class="world-caption-line">{{ words.trench.line }}</span>
+    </p>
   </div>
   <div class="world-veil"></div>
 </div>
@@ -72,6 +93,7 @@ layout: default
       <li><button type="button" data-travel="shore">Shore</button></li>
       <li><button type="button" data-travel="ocean">Deep</button></li>
       <li><button type="button" data-travel="abyss">Abyss</button></li>
+      <li><button type="button" data-travel="bottom">Bottom</button></li>
     </ol>
   </div>
   <p class="gauge-readout" aria-hidden="true"><span class="gauge-label">Altitude</span> <span class="gauge-value">+90 m</span></p>
