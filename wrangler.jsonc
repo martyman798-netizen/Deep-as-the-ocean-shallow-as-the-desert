@@ -10,6 +10,10 @@
     "command": "bundle exec jekyll build"
   },
 
+  // Lets Cloudflare build a private preview of branches other than the
+  // production one (it runs "wrangler preview" for those). Empty is enough.
+  "previews": {},
+
   // Publish the finished site. Unknown addresses get the "Lost at sea" page.
   "assets": {
     "directory": "_site",
