@@ -2,7 +2,7 @@
 
 A quiet place to share inner ideas.
 
-The home page is a world you travel through. Scrolling carries you across desert dunes at dusk, down to the shore, under the surface of the sea and into the deep. Each thought is a landmark on the way: a standing stone, a cairn of stones or a drifting light. The reading pages stay calm and plain.
+The home page is a world you travel through. Scrolling carries you across the desert dunes, down to the shore, under the surface of the sea and into the deep. It is drawn like a print on paper: a few flat inks for each place (cream, terracotta and ink in the desert, teal and indigo fading to near black in the sea), light in hard bands, and a fine grain over everything. Each thought is a landmark on the way: a standing stone, a cairn of stones or a drifting light. The reading pages stay calm and plain.
 
 The site has two moods. **Desert** is warm and light. **Ocean** is deep and dark. It follows the reader's device setting, and readers can switch with the *Desert / Ocean* control in the corner.
 
